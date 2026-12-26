@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI engineer climb</title>
+<meta name="claude:search" content="A personal study tracker for becoming an AI engineer, drawn as an alpine trail with eight camps. Tick off topics and projects, log study sessions or run a timer, and watch a hiker climb toward the summit. Shows a daily streak, an activity heatmap, weekly hours against a goal and an estimated finish date. Also known as a learning roadmap, habit tracker or progress dashboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#05222a);--ink:light-dark(#0b3a46,#e4f6f5);--soft:light-dark(#46707a,#9cc3c8);--sky:light-dark(#a6e4e0,#0a3a47);--far:light-dark(#7cc9ca,#0f4b59);--mid:light-dark(#3f98a3,#125a68);--rock:light-dark(#0f5564,#17707f);--shade:light-dark(#0a3f4c,#0e4f5c);--snow:light-dark(#fff,#d9f1f1);--red:light-dark(#d63a1b,#ff6a4a);--onred:light-dark(#fff,#2a0a03);--tint:light-dark(#e6f7f5,#082d37);--line:light-dark(#bfe0df,#1c4d59);--card:light-dark(#fff,#0b3641);--h1:light-dark(#7cc9ca,#2f7f8b);--h2:light-dark(#3f98a3,#56b6bd);--h3:light-dark(#0f5564,#b4ebe7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,54px)}h2{font-size:clamp(30px,4vw,40px)}h3{font-size:23px}p{margin:0}
+.band{padding:clamp(32px,5vw,60px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+.btn{min-height:44px;padding:8px 18px;border:2px solid var(--ink);border-radius:8px;background:none;font-weight:600}
+.btn.go{background:var(--red);border-color:var(--red);color:var(--onred)}
+.link{background:none;border:0;padding:10px 6px;min-height:44px;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
+input:not([type=checkbox]),select{width:100%;min-height:46px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);font-size:16px}
+label.f{display:grid;gap:4px;font-weight:500;font-size:15px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.scroll{overflow-x:auto}.soft{color:var(--soft)}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--sky);padding-top:clamp(22px,3vw,38px)}
+.top{max-width:1180px;margin:auto;padding:0 max(16px,2vw);display:flex;flex-wrap:wrap;gap:14px 48px;align-items:end;justify-content:space-between}
+.top p{margin-top:6px;font-size:18px;font-weight:500}
+.stats{display:flex;gap:clamp(20px,4vw,40px);margin:0}
+.stats div{display:flex;flex-direction:column-reverse}.stats dt{font-size:14px;line-height:1.25;font-weight:500}
+.stats dd{margin:0;font:700 clamp(34px,5vw,46px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.scene{position:relative;height:clamp(350px,46vw,560px);margin-top:4px;overflow:hidden}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#trail,#hike{pointer-events:none;z-index:2}#hike{z-index:4}
+.camp{position:absolute;z-index:3;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;background:none;padding:5px}
+.camp b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--shade);border:3px solid #fff;color:#fff;font:700 18px/1 "Barlow Condensed",sans-serif;transition:transform .2s}
+.camp:hover b{transform:scale(1.15)}
+.camp.done b{background:#d63a1b}
+.camp.on b{background:#fff;color:#0a3f4c}
+.camp span{position:absolute;top:41px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#fff;font-size:15px;font-weight:600;line-height:1.2;background:var(--shade);padding:1px 8px;border-radius:5px}
+@media(max-width:640px){.camp span{display:none}.stats{width:100%;justify-content:space-between}}
+</style>
+<header class="hero">
+  <div class="top">
+    <div><h1>Your climb to AI engineer</h1><p id="where">You're at the trailhead. Camp 1 is Python.</p></div>
+    <dl class="stats">
+      <div><dt>of <span id="sTot">149</span> topics done</dt><dd id="sDone">0</dd></div>
+      <div><dt>of <span id="sGoal">10</span> hours this week</dt><dd id="sWeek">0</dd></div>
+      <div><dt id="sStreakL">days in a row</dt><dd id="sStreak">0</dd></div>
+    </dl>
+  </div>
+  <div class="scene" id="scene">
+    <svg viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
+      <circle cx="160" cy="120" r="0"/>
+      <path fill="var(--far)" d="M0 260 70 205 130 235 215 140 290 215 360 175 450 250 1000 250 1000 500 0 500Z"/>
+      <path fill="var(--far)" d="M760 240 850 120 905 175 950 135 1000 185 1000 500 760 500Z"/>
+      <path fill="var(--snow)" opacity=".75" d="M215 140 190 169 208 163 222 176 236 160 247 171ZM850 120 822 158 842 150 858 166 872 146 884 154Z"/>
+      <path fill="var(--mid)" d="M0 345 90 285 170 325 260 250 420 330 1000 300 1000 500 0 500Z"/>
+      <path fill="var(--rock)" d="M0 455 110 400 200 345 262 318 330 250 384 214 430 178 505 150 560 108 612 84 660 34 680 22 706 48 742 82 780 150 838 196 880 262 940 300 1000 350 1000 500 0 500Z"/>
+      <path fill="var(--shade)" d="M680 22 706 48 742 82 780 150 838 196 880 262 940 300 1000 350 1000 500 800 500 850 420 822 350 846 290 790 232 770 176 730 140 716 86Z"/>
+      <path fill="var(--snow)" d="M680 22 660 34 612 84 590 96 610 104 628 96 636 118 656 104 668 128 690 108 706 126 718 108 742 122 752 100 742 82 706 48Z"/>
+      <path fill="var(--far)" opacity=".7" d="M680 22 706 48 742 82 752 100 742 122 718 108 706 80Z"/>
+      <path fill="var(--shade)" opacity=".55" d="M330 250 372 262 404 312 366 298ZM505 150 530 196 512 214 488 180ZM200 345 252 352 292 396 238 384Z"/>
+      <path fill="var(--shade)" d="M0 470C160 440 300 478 480 474S820 452 1000 470V500H0Z"/>
+    </svg>
+    <div id="camps"></div>
+    <svg id="trail" aria-hidden="true"></svg><svg id="hike" aria-hidden="true"></svg>
+  </div>
+</header>
+
+<style>
+.today{background:var(--shade);color:#fff;--line:#4b8a96;--card:#fff;--soft:#c4e4e6;padding-top:28px}
+.today .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px clamp(28px,5vw,72px)}
+.today input,.today select{color:#0b3a46;color-scheme:light}
+.today .btn{border-color:#fff}.today .btn.go{background:#ff6a4a;border-color:#ff6a4a;color:#2a0a03}
+.today :focus-visible{outline-color:#ffb3a1}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.quick button{min-width:62px;padding-inline:12px}.quick [aria-pressed=true]{background:#fff;color:#0a3f4c}
+.form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.form .w{grid-column:1/-1}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#clock{font:700 26px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+#next{list-style:none;margin:14px 0 0;padding:0}
+#next li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+#next small{display:block;color:var(--soft);font-size:14px}
+@media(max-width:680px){.today .in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:980px){.quick button{min-width:50px;padding-inline:8px}.form{grid-template-columns:repeat(2,minmax(0,1fr))}.form .p{grid-column:1/-1}}
+</style>
+<section class="band today"><div class="in">
+  <form id="log">
+    <h2 id="logH">Log today's study</h2>
+    <div class="quick" id="quick" role="group" aria-label="Minutes"></div>
+    <div class="form">
+      <label class="f">Minutes<input id="mins" type="number" inputmode="numeric" min="1" max="960" value="45" required></label>
+      <label class="f">Day<input id="day" type="date"></label>
+      <label class="f p">Phase<select id="phase"></select></label>
+      <label class="f w">What did you work on?<input id="note" maxlength="160" placeholder="Built the login endpoint"></label>
+      <div class="acts w"><button class="btn go" id="save">Save session</button><button class="btn" type="button" id="timer">Start timer</button><span id="clock" role="timer" hidden>0:00</span><button class="link" type="button" id="cancel" hidden>Cancel edit</button></div>
+    </div>
+  </form>
+  <div>
+    <h2>Next on the trail</h2>
+    <ul id="next"></ul>
+  </div>
+</div></section>
+
+<style>
+.phases{background:var(--tint)}
+.tabs{display:flex;gap:6px;margin:20px 0 28px;padding:4px}
+.tabs button{flex:1 0 auto;min-height:56px;padding:8px 12px;border:0;border-radius:8px;background:var(--card);text-align:left;font-weight:600;font-size:15px;line-height:1.2}
+.tabs small{display:block;font-weight:500;font-size:14px;color:var(--soft)}
+.tabs [aria-selected=true]{background:var(--rock);color:#fff}.tabs [aria-selected=true] small{color:#fff}
+.ph{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px clamp(28px,4vw,56px);align-items:start}
+.side{display:grid;gap:16px}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--red);border-radius:6px;transition:width .4s}
+.tick{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding:9px 0;min-height:44px;cursor:pointer;align-items:start}
+.tick input{appearance:none;width:24px;height:24px;margin:1px 0 0;border:2px solid var(--soft);border-radius:6px;background:var(--card);display:grid;place-items:center;cursor:pointer}
+.tick input:checked{background:var(--red);border-color:var(--red)}
+.tick input:checked::after{content:"";width:6px;height:12px;border:solid var(--onred);border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+.tick:has(:checked) span{color:var(--soft)}
+.goalbox{background:var(--card);border-radius:10px;padding:16px 18px}
+.goalbox a{color:inherit;font-weight:600;text-underline-offset:3px}
+.tools{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin-bottom:14px}.tools input:not([type=checkbox]){flex:1 1 220px;width:auto}
+.tools .tick{padding:0;align-items:center}
+.group{margin-bottom:20px}.group>div{columns:2;column-gap:32px}.group .tick{break-inside:avoid}
+@media(max-width:860px){.ph{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.group>div{columns:1}}
+</style>
+<section class="band phases" id="path"><div class="in">
+  <h2>Follow the path</h2>
+  <div class="tabs scroll" id="tabs" role="tablist" aria-label="Phases"></div>
+  <div class="ph">
+    <div class="side" id="side"></div>
+    <div>
+      <div class="tools"><input id="find" type="search" placeholder="Find any topic" aria-label="Find any topic"><label class="tick"><input type="checkbox" id="hide" data-live><span>Hide finished</span></label></div>
+      <div id="topics"></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.act{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:36px clamp(28px,5vw,64px);margin-top:22px;align-items:start}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,auto);grid-template-columns:repeat(26,minmax(0,1fr));gap:3px}
+.heat i{aspect-ratio:1;border-radius:3px;background:var(--line)}.heat i.x{visibility:hidden}
+.heat .l1{background:var(--h1)}.heat .l2{background:var(--h2)}.heat .l3{background:var(--h3)}.heat .l4{background:var(--red)}.heat .now{outline:2px solid var(--ink);outline-offset:1px}
+.months{display:grid;grid-template-columns:repeat(26,minmax(0,1fr));gap:3px;font-size:14px;color:var(--soft);height:22px;white-space:nowrap}
+.wk{display:grid;grid-template-columns:78px minmax(0,1fr) 52px;gap:10px;align-items:center;font-size:15px;padding:4px 0}
+.wk .bar{height:18px;border-radius:4px}.wk .bar i{background:var(--h2);border-radius:4px}.wk.hit .bar i{background:var(--red)}.wk b{text-align:right;font-variant-numeric:tabular-nums}
+#sessions{list-style:none;margin:10px 0 0;padding:0}
+#sessions li{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:12px;align-items:center;border-top:1px solid var(--line);padding:6px 0;overflow-wrap:anywhere}
+#sessions small{display:block;color:var(--soft);font-size:14px}
+@media(max-width:760px){.act{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:460px){#sessions li{grid-template-columns:62px minmax(0,1fr)}#sessions .r{grid-column:2;margin:-8px 0 0 -6px}}
+</style>
+<section class="band"><div class="in">
+  <h2>Your activity</h2>
+  <p class="soft" id="actLine" style="margin-top:6px">Log a session or tick a topic, and today's square lights up.</p>
+  <div class="act">
+    <div><div class="months" id="months" aria-hidden="true"></div><div class="heat" id="heat" role="img" aria-label="Study activity over the last 26 weeks"></div><p class="soft" style="font-size:15px;margin-top:10px">Last 26 weeks. Stronger colour means more time; red is two hours or more.</p></div>
+    <div><h3 style="margin-bottom:8px">Hours by week</h3><div id="weeks"></div></div>
+  </div>
+  <h3 style="margin-top:36px">Study log</h3>
+  <ul id="sessions"></ul>
+  <button class="link" id="more" hidden>Show all sessions</button>
+</div></section>
+
+<style>
+.plan{background:var(--rock);color:#fff;--card:#fff;--soft:#d5eef0}
+.plan .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:24px 56px;align-items:end}
+.plan input{color:#0b3a46;color-scheme:light}
+#eta{font:700 clamp(30px,4.6vw,46px)/1.08 "Barlow Condensed",sans-serif;text-wrap:balance}
+.plan .link{color:#fff;padding-left:0}
+@media(max-width:680px){.plan .in{grid-template-columns:minmax(0,1fr)}}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;display:flex;gap:8px;align-items:center;max-width:calc(100vw - 32px);width:max-content;padding:6px 10px 6px 18px;border-radius:10px;background:#04252d;color:#fff;box-shadow:0 6px 24px #0006}
+#toast button{color:#ffb3a1;font-weight:600}
+</style>
+<section class="band plan"><div class="in">
+  <div><p id="eta">At 10 hours a week, the summit is about 48 weeks away.</p><p class="soft" style="margin-top:10px">An estimate from the roadmap's 43 weeks at 11 hours each, less what you've already ticked.</p></div>
+  <div><label class="f">Weekly goal in hours<input id="goal" data-live type="number" inputmode="numeric" min="1" max="80" value="10"></label></div>
+  <div><p id="status" role="status">Opening your saved progress…</p><button class="link" id="copy">Copy a text backup</button></div>
+</div></section>
+<div id="toast" role="status" hidden><span></span><button class="link">Undo</button></div>
+
+<script>
+{
+const P=[
+{s:'Python',n:'Python and software basics',w:8,why:'AI engineering is software engineering first, so this is the longest stretch.',b:'An expense tracker API with a database, tests and a README',r:'You can build and test a small API without a tutorial, and explain every line an AI assistant wrote.',l:[['CS50P, Harvard','https://cs50.harvard.edu/python']],g:[
+['Python',['Variables, data types, strings and operators','Conditions, loops and comprehensions','Lists, dictionaries, sets and tuples','Functions, arguments, scope and lambdas','Classes, inheritance and dataclasses','Modules, packages and virtual environments','Exceptions, logging and debugging','Files, JSON and CSV','Type hints and Pydantic','Iterators, generators, decorators and context managers','Async and await, threads and processes']],
+['Software engineering',['Command line and basic Linux','Git: commits, branches, merges and pull requests','Unit and integration tests with pytest','Clean code, linting and formatting','Data structures: arrays, hash maps, stacks, queues, trees and graphs','Algorithms: sorting, searching, recursion and Big O','Working with coding agents: specs, context, review and tests']],
+['Data and APIs',['SQL: filters, joins, grouping, subqueries and window functions','Database design, indexes and transactions in PostgreSQL','HTTP methods, status codes, headers and REST','FastAPI: routes, validation and dependencies','Authentication: API keys, JWT and OAuth basics','Redis and caching basics']]]},
+{s:'Math and ML',n:'Math and machine learning',w:6,why:'Learn enough to reason about models and measure them honestly. You don\'t need proofs.',b:'A support-ticket classifier with a baseline, a held-out test set and an error analysis',r:'You can say why accuracy misleads on imbalanced data and choose a better metric.',l:[['Machine Learning Crash Course, Google','https://developers.google.com/machine-learning/crash-course']],g:[
+['Math',['Vectors, matrices and matrix multiplication','Dot product, norms and cosine similarity','Derivatives, partial derivatives, gradients and the chain rule','Probability, conditional probability and Bayes\' theorem','Distributions, mean, variance and sampling','Confidence intervals and hypothesis tests','Entropy, cross-entropy and KL divergence']],
+['Data work',['NumPy arrays and broadcasting','pandas: cleaning, joining and grouping','Charts and exploratory analysis','Missing values, encoding, scaling and feature engineering']],
+['Machine learning',['Supervised and unsupervised learning','Linear and logistic regression','Decision trees, random forests and gradient boosting','k-means clustering and PCA','Loss functions and gradient descent','Train, validation and test splits, and cross-validation','Overfitting, regularisation, bias and variance','Accuracy, precision, recall, F1 and ROC-AUC','Data leakage and imbalanced classes','Hyperparameter tuning and error analysis']]]},
+{s:'Transformers',n:'Deep learning and transformers',w:5,why:'Knowing how a language model works helps you predict its cost, limits and failures.',b:'A small GPT-style model trained on a text you choose, compared with a pretrained open model',r:'You can sketch how a prompt becomes the next token and explain why long contexts cost more.',l:[['Zero to Hero, Andrej Karpathy','https://karpathy.ai/zero-to-hero.html'],['LLM Course, Hugging Face','https://huggingface.co/learn/llm-course']],g:[
+['Neural networks',['Neurons, layers and activation functions','Forward pass and backpropagation','Optimisers, learning rates and batch size','Dropout, normalisation and residual connections','PyTorch: tensors, autograd, datasets and training loops','Training on a GPU and mixed precision','CNNs and RNNs, at overview level (optional)']],
+['Language models',['Tokenisation and byte-pair encoding','Embeddings and positional encoding','Self-attention and multi-head attention','Encoder, decoder and encoder-decoder models','Pretraining, instruction tuning, RLHF and DPO','Reasoning models and test-time compute','Mixture of experts','Temperature, top-k and top-p sampling','Context windows, KV cache and quantisation','Hugging Face Transformers, Datasets and Hub']]]},
+{s:'LLM APIs',n:'Building with LLM APIs',w:4,why:'Most AI engineering jobs use existing models. This is where the job itself starts.',b:'A tool that extracts structured data from invoices or CVs, scored on 50 examples you labelled',r:'You can state your tool\'s accuracy, cost per document and slowest typical response time.',l:[['Open-Source AI Cookbook, Hugging Face','https://huggingface.co/learn/cookbook']],g:[
+['Working with models',['Messages, roles and system prompts','Zero-shot and few-shot prompting','Breaking a task into steps','Context engineering: selecting, ordering, compressing and dropping context','Structured output with JSON Schema','Tool calling, also called function calling','Streaming responses','Image, audio and document inputs','Token counting and cost estimates','Prompt caching and batch requests','Retries, timeouts, rate limits and fallbacks','Model selection: quality, speed, price and privacy','Hallucination: causes and ways to reduce it','Running open models locally','Simple interfaces with Streamlit or Gradio']]]},
+{s:'RAG',n:'Retrieval and RAG',w:5,why:'Retrieval lets a model answer from documents it was never trained on.',b:'A question-answering app over 200 or more documents, with citations and a 50-question test set',r:'Given a wrong answer, you can tell whether retrieval or generation caused it.',l:[['Open-Source AI Cookbook, Hugging Face','https://huggingface.co/learn/cookbook']],g:[
+['Retrieval',['Document parsing, OCR and cleaning','Chunking strategies and overlap','Embedding models and how to compare them','Exact and approximate nearest-neighbour search, including HNSW','Vector databases and pgvector','Metadata filters','Keyword search with BM25','Hybrid search and reranking','Query rewriting and multi-query retrieval','Citations and refusing when evidence is missing','Retrieval metrics: recall@k, precision@k and MRR','Answer metrics: faithfulness and relevance','Index updates, deletions and stale data','Per-user access control','Agentic RAG','Text-to-SQL and structured data','GraphRAG and multimodal RAG (optional)']]]},
+{s:'Agents',n:'Agents and tool use',w:5,why:'A workflow follows steps you coded; an agent chooses its own. Learn workflows first.',b:'A research or support agent with 3 to 5 tools, one served over your own MCP server',r:'You can report the agent\'s task success rate and justify why it isn\'t a plain workflow.',l:[['Agents Course, Hugging Face','https://huggingface.co/learn/agents-course'],['Building effective agents, Anthropic','https://www.anthropic.com/engineering/building-effective-agents'],['MCP documentation','https://modelcontextprotocol.io/docs/getting-started/intro']],g:[
+['Agents',['Workflows compared with agents','Prompt chaining, routing and parallel calls','Orchestrator-workers and evaluator loops','The agent loop: decide, act, observe, repeat','Tool design, descriptions and error messages','Planning and self-correction','Short-term state and long-term memory','MCP: servers, clients, tools, resources and prompts','One agent framework, such as LangGraph','Human approval steps','Step limits, budgets and stopping rules','Checkpoints, retries and recovery','Sandboxed code execution','Multi-agent systems and when to avoid them','Browser and computer-use agents (optional)']]]},
+{s:'Production',n:'Evals, security and production',w:6,why:'This stretch separates a demo from a product. Start applying for jobs here.',b:'An earlier project deployed with sign-in, tracing, a cost dashboard and evals in CI',r:'Strangers can use it, and you find out about failures before they tell you.',l:[['AI evals FAQ, Hamel Husain','https://hamel.dev/blog/posts/evals-faq/'],['OWASP Top 10 for LLM apps','https://genai.owasp.org/llm-top-10/']],g:[
+['Evals',['Reading traces and grouping failures','Building a labelled test set','Code-based checks','LLM judges and checking them against human labels','Agent evals: task success, tool choice and steps taken','Regression evals in CI','A/B tests and online feedback']],
+['Security and responsible use',['Direct and indirect prompt injection','Jailbreaks and red teaming','Sensitive data leakage and personal data handling','Unsafe output handling','Least-privilege tools and excessive agency','Secrets management and supply-chain risk','Input and output guardrails','Bias, fairness, copyright and model licences','Privacy and AI rules where your users live']],
+['Production',['Docker and Docker Compose','CI/CD with GitHub Actions','One cloud: compute, storage, networking and permissions','The managed AI service on that cloud','Queues and background jobs','Logs, metrics, traces and alerts','Prompt and model versioning','Response caching and model routing','Latency, throughput and cost control','Load testing, gradual rollouts and rollbacks','Kubernetes and Terraform (optional)']]]},
+{s:'Summit',n:'Fine-tuning and specialisation',w:4,why:'Fine-tune only after prompting and retrieval have been measured and fall short.',b:'A capstone that solves a real problem for a real group of users',r:'The capstone is live, measured and written up.',l:[['smol course, Hugging Face','https://huggingface.co/learn/smol-course']],g:[
+['Fine-tuning and serving',['Choosing between prompting, RAG and fine-tuning','Preparing, cleaning and generating training data','LoRA and QLoRA','Supervised fine-tuning and preference tuning','Comparing a tuned model with its base model','Serving with vLLM, including batching','GPU memory estimates','Distillation (optional)','Experiment tracking and model registries']],
+['Specialism: choose one',['AI product engineering: TypeScript, React and AI interface design','Agents and automation: long-running tasks and orchestration','AI platform: Kubernetes, gateways and GPU serving','Applied modelling: dataset design, tuning and experiments','Voice and vision: speech, documents, images and real-time use'],1]]},
+{s:'Career',n:'Career skills',w:0,why:'Work on these alongside the climb, especially from phase 4 onwards.',b:'',r:'You have three finished projects online and can explain a decision you changed in each.',l:[['AI Engineering Skills Map, DeepLearning.AI','https://www.deeplearning.ai/the-batch/the-ai-engineering-skills-map']],g:[
+['Getting hired',['Turning a vague business problem into a clear spec','Deciding when AI is the wrong tool','AI system design interviews','Coding interviews in Python','Writing READMEs, design notes and technical posts','Presenting a project with its results and limits','CV, GitHub and LinkedIn profiles','Reading research papers and release notes']]]}];
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+P.forEach((p,i)=>{p.i=i;p.items=[];p.g=p.g.map(([name,ts,one])=>({name,one,ts:ts.map(t=>{const o={id:'t'+(i+1)+'-'+t.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,60),t,p:i,opt:t.includes('(optional)'),one:!!one};p.items.push(o);return o})}));p.pid=p.b?'t'+(i+1)+'-project':''});
+const all=P.flatMap(p=>p.items);
+
+/* dates, always local */
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const date=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x},today=()=>iso(new Date());
+const monday=d=>add(d,-((d.getDay()+6)%7)),fmt=(d,o)=>d.toLocaleDateString(undefined,o);
+const hrs=m=>(m/60).toFixed(m%60&&m<6000?1:0).replace('.0','');
+
+/* state and saving */
+let done={},log={},set={goal:10},cur=0,q='',showAll=false,editing=null,mode='wait',col,logs,dayTouched=false;
+const queue=[],chain={},LS='ai-climb-v1';
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const local=(k,id,v)=>{if(k==='set')set=v;else{const m=k==='log'?log:done;if(v)m[id]=v;else delete m[id]}};
+const say=t=>{$('status').textContent=t};
+function push(k,id,v){const c=k==='log'?logs:col,key=k+id;
+  chain[key]=(chain[key]||Promise.resolve()).then(()=>v?c.doc(id).set(v):c.doc(id).delete()).then(()=>say('Saved to your account.')).catch(e=>say(e&&e.code==='quota_exceeded'?'Storage is full, so the last change was not saved.':'The last change could not be saved. Check your connection, then try it again.'))}
+function save(k,id,v){local(k,id,v);if(mode==='db')push(k,id,v);else if(mode==='local')ls.put(LS,{done,log,set});else queue.push([k,id,v]);render()}
+function useLocal(msg){if(mode==='local')return;const o=ls.get(LS)||{};done=o.done||{};log=o.log||{};set=o.set||{goal:10};queue.forEach(a=>local(...a));mode='local';ls.put(LS,{done,log,set});say(msg);render()}
+async function boot(){
+  const c=window.claude;if(!c||!c.use)return useLocal('Saved in this browser only.');
+  const slow=setTimeout(()=>{if(mode==='wait')say('Your saved progress is taking a while to load. Changes will be saved once it does.')},10000);
+  try{const[db,user]=await Promise.all([c.use('db'),c.use('user')]);const id=db&&user&&await user.id();
+    if(!id){clearTimeout(slow);return useLocal('Saved in this browser only. Sign in to Claude to keep it across devices.')}
+    col=db.collection('data/users/'+id);logs=db.collection('data/users/'+id+'/lists/log');
+    let a=false,b=false;const ready=()=>{if(a&&b&&mode==='wait'){clearTimeout(slow);mode='db';say('Saved to your account.');queue.splice(0).forEach(x=>push(...x))}};
+    const fail=()=>{clearTimeout(slow);say('The connection to your saved progress was lost. Reload the page to reconnect.')};
+    col.limit(1000).onSnapshot(s=>{const d={};let st=null;s.docs.forEach(x=>{if(x.id==='settings')st=x.data();else if(x.id[0]==='t')d[x.id]=x.data()});done=d;if(st)set={...st};queue.forEach(x=>{if(x[0]!=='log')local(...x)});if(!s.metadata.fromCache)a=true;ready();render()},fail);
+    logs.orderBy('at','desc').limit(1000).onSnapshot(s=>{const d={};s.docs.forEach(x=>{d[x.id]=x.data()});log=d;queue.forEach(x=>{if(x[0]==='log')local(...x)});if(!s.metadata.fromCache)b=true;ready();render()},fail);
+  }catch(e){clearTimeout(slow);if(!col)useLocal('Saved in this browser only.')}
+}
+
+/* progress sums */
+function count(p){let n=0,d=0;p.g.forEach(g=>{if(g.one){n++;if(g.ts.some(t=>done[t.id]))d++}else g.ts.forEach(t=>{if(!t.opt){n++;if(done[t.id])d++}})});return{n,d}}
+function frac(p){const c=count(p),x=p.pid?1:0;return(c.d+(x&&done[p.pid]?1:0))/(c.n+x)}
+function byDay(){const m={};Object.values(log).forEach(s=>{(m[s.day]=m[s.day]||{m:0,t:0}).m+=+s.min||0});Object.values(done).forEach(t=>{if(t.on)(m[t.on]=m[t.on]||{m:0,t:0}).t++});return m}
+
+/* the trail */
+const pts=[[.03,.93],[.16,.86],[.38,.80],[.60,.745],[.765,.635],[.655,.555],[.425,.465],[.56,.345],[.68,.155]];
+let geo=null,at=0,raf=0;
+$('camps').innerHTML=P.slice(0,8).map((p,i)=>`<button class="camp" data-p="${i}" style="left:${pts[i+1][0]*100}%;top:${pts[i+1][1]*100}%"><b>${i+1}</b><span>${esc(p.s)}</span></button>`).join('');
+$('trail').innerHTML='<path id="tA" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 10"/><path id="tB" fill="none" stroke="#ff5a36" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>';
+$('hike').innerHTML='<g id="hiker"><ellipse cx="0" cy="1" rx="11" ry="3" fill="#03222a" opacity=".45"/><path d="M-3-14-7 0M2-14 6 0" stroke="#06303b" stroke-width="4.5" stroke-linecap="round"/><path d="M12-19 9 1" stroke="#fff" stroke-width="2" stroke-linecap="round"/><rect x="-13" y="-30" width="9" height="15" rx="4" fill="#ffd9cf"/><rect x="-6" y="-31" width="12" height="18" rx="5" fill="#ff5a36"/><path d="M3-26 11-19" stroke="#ff5a36" stroke-width="4" stroke-linecap="round"/><circle cx="1" cy="-37" r="5.5" fill="#f3c6a5"/><path d="M-5-38a6 6 0 0 1 12 0l3 1H-5Z" fill="#fff"/></g>';
+function draw(){const el=$('scene'),W=el.clientWidth,H=el.clientHeight;if(!W)return;
+  const q=pts.map(([x,y])=>[x*W,y*H]),g=i=>q[Math.max(0,Math.min(q.length-1,i))];
+  let d=`M${q[0]}`;const L=[0],a=$('tA');
+  for(let i=0;i<q.length-1;i++){const[A,B,C,D]=[g(i-1),g(i),g(i+1),g(i+2)];
+    d+=`C${B[0]+(C[0]-A[0])/6} ${B[1]+(C[1]-A[1])/6} ${C[0]-(D[0]-B[0])/6} ${C[1]-(D[1]-B[1])/6} ${C[0]} ${C[1]}`;a.setAttribute('d',d);L.push(a.getTotalLength())}
+  $('tB').setAttribute('d',d);geo=L;place(at)}
+function place(v){at=v;if(!geo)return;const i=Math.min(7,Math.floor(v)),l=geo[i]+(geo[i+1]-geo[i])*(v-i),p=$('tA').getPointAtLength(l);
+  $('tB').style.strokeDasharray=l+' 99999';$('tB').style.opacity=l>1?1:0;
+  $('hiker').setAttribute('transform',`translate(${Math.max(14,p.x)} ${p.y-19})`)}
+function walk(to){cancelAnimationFrame(raf);const from=at,t0=performance.now();if(Math.abs(to-from)<.0001)return;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches||document.hidden)return place(to);
+  const f=t=>{const k=Math.max(0,Math.min(1,(t-t0)/900));place(from+(to-from)*(1-(1-k)**3));if(k<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+const ro=new ResizeObserver(draw);ro.observe($('scene'));
+
+/* phases */
+const row=t=>`<label class="tick"><input type="checkbox" data-live data-t="${t.id}" id="${t.id}"><span>${esc(t.t)}${q?` <small class="soft">· ${esc(P[t.p].s)}</small>`:''}</span></label>`;
+function drawTopics(){const hide=$('hide').checked,keep=t=>!(hide&&done[t.id]);let h='';
+  if(q){const f=all.filter(t=>t.t.toLowerCase().includes(q)&&keep(t));h=f.length?`<div class="group"><h3>${f.length} ${f.length===1?'topic':'topics'} found</h3><div>${f.map(row).join('')}</div></div>`:'<p class="soft">No topic matches. Try a shorter word.</p>'}
+  else{h=P[cur].g.map(g=>{const f=g.ts.filter(keep);return f.length?`<div class="group"><h3>${esc(g.name)}</h3><div>${f.map(row).join('')}</div></div>`:''}).join('')||'<p class="soft">Everything here is finished. Turn off Hide finished to see it.</p>'}
+  $('topics').innerHTML=h;sync()}
+function drawSide(){const p=P[cur];
+  $('side').innerHTML=`<div><h3 style="font-size:30px">${esc(p.n)}</h3><p style="margin-top:6px">${esc(p.why)}</p></div><div><div class="bar"><i id="pBar"></i></div><p id="pTxt" style="margin-top:6px;font-weight:600"></p></div>`+
+  `<div class="goalbox">${p.b?`<h3>Build this</h3><label class="tick"><input type="checkbox" data-live data-t="${p.pid}" id="${p.pid}"><span>${esc(p.b)}</span></label>`:''}<h3 style="margin-top:6px">Ready to move on when</h3><p style="margin:4px 0 12px">${esc(p.r)}</p><h3>Learn from</h3>${p.l.map(([a,b])=>`<p style="padding:5px 0"><a href="${b}" target="_blank" rel="noopener">${esc(a)}</a></p>`).join('')}</div>`+
+  `<div><button class="link" id="skip" style="padding-left:0">I already know this phase</button></div>`}
+function sync(){document.querySelectorAll('[data-t]').forEach(e=>{if(e.type==='checkbox')e.checked=!!done[e.dataset.t]});
+  const p=P[cur],c=count(p);if($('pBar')){$('pBar').style.width=frac(p)*100+'%';$('pTxt').textContent=`${c.d} of ${c.n} topics`+(p.pid?done[p.pid]?', project built':', project to build':'');$('skip').hidden=frac(p)===1}}
+$('tabs').innerHTML=P.map((p,i)=>`<button role="tab" data-p="${i}" id="tab${i}">${i<8?i+1+'. ':''}${esc(p.s==='Summit'?'Specialise':p.s)}<small></small></button>`).join('');
+function open(i,scroll){cur=i;q='';$('find').value='';drawSide();drawTopics();render();ls.put(LS+'-tab',i);
+  if(scroll)$('path').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  const t=$('tab'+i),b=$('tabs');b.scrollLeft=t.offsetLeft-b.offsetLeft-20}
+
+/* activity */
+function drawActivity(m){const now=new Date(),t=today(),start=add(monday(now),-175);let h='',mo='',last=-1;
+  for(let w=0;w<26;w++){const s=add(start,w*7),k=s.getMonth();mo+=`<span>${k!==last&&w<25&&(w||s.getDate()<12)?esc(fmt(s,{month:'short'})):''}</span>`;last=k;
+    for(let d=0;d<7;d++){const x=add(s,d),i=iso(x),a=m[i]||{m:0,t:0},l=a.m>=120?4:a.m>=60?3:a.m>=30?2:a.m||a.t?1:0;
+      h+=`<i class="l${l}${i>t?' x':''}${i===t?' now':''}" title="${esc(fmt(x,{day:'numeric',month:'short'}))}: ${a.m} min, ${a.t} ${a.t===1?'topic':'topics'}"></i>`}}
+  $('heat').innerHTML=h;$('months').innerHTML=mo;
+  const wk=[];for(let i=0;i<8;i++){const s=add(monday(now),-7*i);let x=0;for(let d=0;d<7;d++)x+=(m[iso(add(s,d))]||{m:0}).m;wk.push([s,x])}
+  const g=set.goal*60,mx=Math.max(g,...wk.map(w=>w[1]));
+  $('weeks').innerHTML=wk.map(([s,x],i)=>`<div class="wk${x>=g?' hit':''}"><span>${i?esc(fmt(s,{day:'numeric',month:'short'})):'This week'}</span><div class="bar"><i style="width:${x/mx*100}%"></i></div><b>${hrs(x)} h</b></div>`).join('');
+  const tot=Object.values(log).reduce((a,s)=>a+(+s.min||0),0),days=Object.keys(m).length;
+  $('actLine').textContent=days?`${hrs(tot)} ${tot===60?'hour':'hours'} logged, and ${days} active ${days===1?'day':'days'} so far.`:"Log a session or tick a topic, and today's square lights up.";
+  let streak=0,d=m[t]?now:add(now,-1);while(m[iso(d)]){streak++;d=add(d,-1)}
+  $('sStreak').textContent=streak;$('sStreakL').textContent=streak===1?'day in a row':'days in a row';$('sWeek').textContent=hrs(wk[0][1])}
+function drawLog(){const L=Object.entries(log).sort((a,b)=>String(b[1].day).localeCompare(String(a[1].day))||b[1].at-a[1].at),S=showAll?L:L.slice(0,6);
+  $('sessions').innerHTML=S.map(([id,s])=>`<li><b>${esc(+s.min||0)} min</b><span>${esc(s.note||'Study session')}<small>${esc(fmt(date(s.day),{weekday:'short',day:'numeric',month:'short'}))} · ${esc((P[s.phase]||P[0]).s==='Summit'?'Specialise':(P[s.phase]||P[0]).s)}</small></span><span class="r"><button class="link" data-e="${esc(id)}">Edit</button><button class="link" data-d="${esc(id)}">Delete</button></span></li>`).join('')||'<li style="display:block;padding:14px 0" class="soft">No sessions yet. Your first one goes in the form above.</li>';
+  $('more').hidden=L.length<=6;$('more').textContent=showAll?'Show fewer':`Show all ${L.length} sessions`}
+
+function render(){
+  let n=0,d=0;P.forEach(p=>{const c=count(p);n+=c.n;d+=c.d});$('sDone').textContent=d;$('sTot').textContent=n;$('sGoal').textContent=set.goal;
+  const f=P.map(frac),pos=f.slice(0,8).reduce((a,b)=>a+b,0),ni=f.slice(0,8).findIndex(x=>x<1);walk(pos);
+  $('where').textContent=ni<0?"You've reached the summit. Every camp is behind you.":pos===0?"You're at the trailhead. Camp 1 is Python.":`Heading for camp ${ni+1}, ${P[ni].n}: ${Math.round(f[ni]*100)}% there.`;
+  document.querySelectorAll('.camp').forEach((e,i)=>{e.className='camp'+(f[i]===1?' done':i===ni?' on':'');e.setAttribute('aria-label',`Camp ${i+1}, ${P[i].n}, ${Math.round(f[i]*100)}% done`)});
+  P.forEach((p,i)=>{const t=$('tab'+i);t.setAttribute('aria-selected',i===cur);t.lastChild.textContent=Math.round(f[i]*100)+'%'});
+  const nx=[];for(const p of P){for(const t of p.items){if(nx.length<3&&!t.opt&&!done[t.id]&&!(t.one&&p.g.find(g=>g.one).ts.some(x=>done[x.id])))nx.push(t)}if(nx.length<3&&p.pid&&!done[p.pid])nx.push({id:p.pid,t:'Build: '+p.b,p:p.i})}
+  $('next').innerHTML=nx.map(t=>`<li><span>${esc(t.t)}<small>${esc(P[t.p].n)}</small></span><button class="btn" data-n="${t.id}" aria-label="Mark done: ${esc(t.t)}">Done</button></li>`).join('')||'<li>Nothing left. Go and enjoy the view.</li>';
+  drawActivity(byDay());drawLog();sync();
+  if(document.activeElement!==$('goal'))$('goal').value=set.goal;
+  const wks=Math.ceil(P.slice(0,8).reduce((a,p,i)=>a+p.w*11*(1-f[i]),0)/set.goal);
+  $('eta').textContent=wks?`At ${set.goal} ${set.goal===1?'hour':'hours'} a week, the summit is about ${wks} ${wks===1?'week':'weeks'} away: ${fmt(add(new Date(),wks*7),{month:'long',year:'numeric'})}.`:'You made it to the summit.'}
+
+/* actions */
+let undo=null,tt=0;
+function toast(m,u){undo=u;$('toast').firstChild.textContent=m;$('toast').lastChild.hidden=!u;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$('toast').hidden=true},7000)}
+$('toast').lastChild.onclick=()=>{if(undo)undo();$('toast').hidden=true};
+function mark(id,on){const p=P[+id[1]-1],was=frac(p),old=done[id];save('done',id,on?{on:today()}:null);
+  if(on&&was<1&&frac(p)===1)toast(p.i<8?`Camp ${p.i+1} reached: ${p.n}.`:'Career skills complete.',()=>save('done',id,old||null))}
+document.addEventListener('change',e=>{const t=e.target.dataset.t;if(t)mark(t,e.target.checked)});
+$('next').onclick=e=>{const b=e.target.closest('[data-n]');if(b){const id=b.dataset.n;mark(id,true);if($('toast').hidden||frac(P[+id[1]-1])<1)toast('Marked as done.',()=>save('done',id,null))}};
+$('camps').onclick=e=>{const b=e.target.closest('[data-p]');if(b)open(+b.dataset.p,true)};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-p]');if(b)open(+b.dataset.p)};
+$('tabs').onkeydown=e=>{const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(k){open((cur+k+P.length)%P.length);$('tab'+cur).focus()}};
+$('side').onclick=e=>{if(e.target.id!=='skip')return;const p=P[cur],ids=p.items.filter(t=>!t.opt&&!t.one&&!done[t.id]).map(t=>t.id);const g=p.g.find(g=>g.one);if(g&&!g.ts.some(t=>done[t.id]))ids.push(g.ts[0].id);if(p.pid&&!done[p.pid])ids.push(p.pid);
+  ids.forEach(i=>save('done',i,{on:null}));toast(`${p.n} marked as known.`,()=>ids.forEach(i=>save('done',i,null)))};
+$('find').oninput=e=>{q=e.target.value.trim().toLowerCase();drawTopics()};
+$('hide').onchange=drawTopics;
+$('quick').innerHTML=[25,45,60,90,120].map(n=>`<button type="button" class="btn" data-m="${n}">${n}</button>`).join('');
+const press=()=>document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===$('mins').value));
+$('quick').onclick=e=>{const b=e.target.closest('[data-m]');if(b){$('mins').value=b.dataset.m;press()}};
+$('mins').oninput=press;$('day').oninput=()=>{dayTouched=true};
+$('phase').innerHTML=P.map((p,i)=>`<option value="${i}">${i<8?i+1+'. ':''}${esc(p.s==='Summit'?'Specialise':p.s)}</option>`).join('');
+function resetForm(){editing=null;dayTouched=false;$('note').value='';$('day').value=today();$('mins').value=45;$('logH').textContent="Log today's study";$('save').textContent='Save session';$('cancel').hidden=true;press()}
+$('log').onsubmit=e=>{e.preventDefault();const min=Math.round(+$('mins').value);if(!(min>0))return;
+  const old=editing&&log[editing],id=editing||'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const day=dayTouched&&$('day').value?$('day').value:old?old.day:today();
+  save('log',id,{min,phase:+$('phase').value,note:$('note').value.trim(),day:day>today()?today():day,at:old?old.at:Date.now()});
+  resetForm();toast(old?'Session updated.':`${min} minutes logged.`,()=>save('log',id,old||null))};
+$('cancel').onclick=resetForm;
+$('sessions').onclick=e=>{const a=e.target.dataset.e,b=e.target.dataset.d;
+  if(b){const old=log[b];if(editing===b)resetForm();save('log',b,null);toast('Session deleted.',()=>save('log',b,old))}
+  if(a&&log[a]){const s=log[a];editing=a;dayTouched=false;$('mins').value=s.min;$('day').value=s.day;$('phase').value=s.phase;$('note').value=s.note;$('logH').textContent='Edit this session';$('save').textContent='Save changes';$('cancel').hidden=false;press();$('logH').scrollIntoView({block:'center'});$('mins').focus({preventScroll:true})}};
+$('more').onclick=()=>{showAll=!showAll;drawLog()};
+$('goal').onchange=e=>{const v=Math.max(1,Math.min(80,Math.round(+e.target.value)||10));e.target.value=v;save('set','settings',{...set,goal:v})};
+let t0=ls.get(LS+'-timer'),ti=0;
+const tick=()=>{const s=Math.max(0,Math.floor((Date.now()-t0)/1000)),h=Math.floor(s/3600),m=Math.floor(s/60)%60;$('clock').textContent=(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
+function timer(){clearInterval(ti);$('clock').hidden=!t0;$('timer').textContent=t0?'Stop timer':'Start timer';if(t0){tick();ti=setInterval(tick,1000)}}
+$('timer').onclick=()=>{if(t0){const m=Math.min(960,Math.max(1,Math.round((Date.now()-t0)/60000)));t0=null;$('mins').value=m;press();toast(`${m} ${m===1?'minute':'minutes'} timed. Add a note and save.`)}else t0=Date.now();ls.put(LS+'-timer',t0);timer()};
+$('copy').onclick=async()=>{const t=P.map(p=>p.n+'\n'+p.items.map(x=>(done[x.id]?'[x] ':'[ ] ')+x.t).join('\n')+(p.pid?'\n'+(done[p.pid]?'[x] ':'[ ] ')+'Project: '+p.b:'')).join('\n\n')+'\n\nStudy log\n'+Object.values(log).sort((a,b)=>a.at-b.at).map(s=>`${s.day}, ${s.min} min, ${s.note||'Study session'}`).join('\n');
+  try{await navigator.clipboard.writeText(t);toast('Backup copied. Paste it anywhere safe.')}catch(e){toast('Your browser blocked copying.')}};
+let shown=today();setInterval(()=>{if(today()!==shown){shown=today();if(!dayTouched&&!editing)$('day').value=shown;render()}},60000);
+
+resetForm();timer();
+const tab=+ls.get(LS+'-tab')||0;open(P[tab]?tab:0);$('phase').value=cur;boot();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input:not([data-live]),textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
